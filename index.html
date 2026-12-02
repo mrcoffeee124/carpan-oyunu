@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pati’nin Çarpan ve Kat Macerası</title>
+<style>
+:root{--bg:#fff4e0;--card:#ffffff;--text:#3b2a1a;--muted:#7a6650;--accent:#ff8a3d;--ok:#2ea44f;--okbg:#d7f5de;--bad:#d9382c;--badbg:#fde0dc;--line:#f0d9b5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1710;--card:#2b2218;--text:#fbeedb;--muted:#c4ad8e;--accent:#ff9a55;--ok:#5ad27a;--okbg:#1f3a27;--bad:#ff7a6e;--badbg:#44221f;--line:#4a3a28}}
+:root[data-theme="dark"]{--bg:#1d1710;--card:#2b2218;--text:#fbeedb;--muted:#c4ad8e;--accent:#ff9a55;--ok:#5ad27a;--okbg:#1f3a27;--bad:#ff7a6e;--badbg:#44221f;--line:#4a3a28}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.5rem;margin:4px 0;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 14px}
+.hidden{display:none!important}
+.stage{display:flex;align-items:flex-end;gap:8px}
+.cat{width:130px;flex:none}
+.cat svg{width:100%;height:auto;overflow:visible}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:1.05rem;line-height:1.35;flex:1;margin-bottom:34px}
+.bubble:before{content:"";position:absolute;left:-12px;bottom:18px;border:10px solid transparent;border-right-color:var(--line);border-left:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.q{font-size:1.35rem;font-weight:800;text-align:center;margin:4px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer}
+.opt{font-size:1.6rem;font-weight:800;padding:16px 8px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--text);transition:transform .12s}
+.opt:hover:not(:disabled){transform:scale(1.05);border-color:var(--accent)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);animation:pop .4s}
+.opt.bad{background:var(--badbg);border-color:var(--bad);animation:shake .4s}
+.big{font-size:1.25rem;font-weight:800;padding:14px 22px;border:0;border-radius:16px;background:var(--accent);color:#2b1400;box-shadow:0 4px 0 rgba(0,0,0,.25);width:100%}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.info{margin:10px 0 0;padding:10px;border-radius:12px;background:var(--bg);font-size:.98rem;text-align:center}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.kv{margin:6px 0;line-height:1.4}
+.kv b{color:var(--accent)}
+.stars{font-size:2.4rem;text-align:center}
+.end h2{text-align:center;margin:6px 0}
+/* kedi animasyonları */
+.tail{transform-origin:150px 150px;animation:wag 1.4s ease-in-out infinite}
+.eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+.mouth-h,.mouth-s{display:none}
+.cat.happy .mouth-n,.cat.sad .mouth-n{display:none}
+.cat.happy .mouth-h{display:block}
+.cat.sad .mouth-s{display:block}
+.cat.happy svg{animation:jump .6s}
+.cat.sad svg{animation:shake .5s}
+.cat.idle svg{animation:float 3s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pop{50%{transform:scale(1.1)}}
+.conf{position:fixed;font-size:1.8rem;pointer-events:none;animation:up 1.2s ease-out forwards;z-index:9}
+@keyframes up{to{transform:translateY(-160px) rotate(40deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🐾 Pati’nin Çarpan &amp; Kat Macerası</h1>
+
+<div id="top" class="top hidden">
+  <span id="lives"></span>
+  <span id="qn"></span>
+  <span>⭐ <span id="score">0</span></span>
+</div>
+<div id="barwrap" class="bar hidden"><i id="bar"></i></div>
+
+<div class="stage">
+  <div class="cat idle" id="cat">
+    <svg viewBox="0 0 200 210" aria-label="Kedi Pati">
+      <g class="tail"><path d="M150 150 C195 150 205 105 180 90" fill="none" stroke="#f59a3c" stroke-width="16" stroke-linecap="round"/></g>
+      <ellipse cx="100" cy="160" rx="48" ry="38" fill="#f59a3c"/>
+      <ellipse cx="100" cy="168" rx="26" ry="26" fill="#ffe3bd"/>
+      <ellipse cx="72" cy="196" rx="15" ry="9" fill="#f59a3c"/><ellipse cx="128" cy="196" rx="15" ry="9" fill="#f59a3c"/>
+      <polygon points="45,70 52,20 88,50" fill="#f59a3c"/><polygon points="155,70 148,20 112,50" fill="#f59a3c"/>
+      <polygon points="53,60 56,34 74,50" fill="#ffb3b3"/><polygon points="147,60 144,34 126,50" fill="#ffb3b3"/>
+      <circle cx="100" cy="85" r="55" fill="#f59a3c"/>
+      <path d="M88 35 v18 M100 32 v20 M112 35 v18" stroke="#c9741c" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="100" cy="105" rx="28" ry="20" fill="#ffe3bd"/>
+      <g class="eye"><ellipse cx="78" cy="80" rx="9" ry="12" fill="#2b1a0a"/><circle cx="81" cy="76" r="3.5" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="122" cy="80" rx="9" ry="12" fill="#2b1a0a"/><circle cx="125" cy="76" r="3.5" fill="#fff"/></g>
+      <polygon points="94,95 106,95 100,103" fill="#ff7a8a"/>
+      <path class="mouth-n" d="M100 103 q-8 10 -16 4 M100 103 q8 10 16 4" fill="none" stroke="#2b1a0a" stroke-width="3" stroke-linecap="round"/>
+      <path class="mouth-h" d="M82 106 q18 24 36 0 z" fill="#c43a4a" stroke="#2b1a0a" stroke-width="3" stroke-linejoin="round"/>
+      <path class="mouth-s" d="M86 116 q14 -14 28 0" fill="none" stroke="#2b1a0a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M62 98 l-32 -6 M62 106 l-32 4 M138 98 l32 -6 M138 106 l32 4" stroke="#7a4a14" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="bubble" id="say"></div>
+</div>
+
+<!-- Başlangıç -->
+<div id="intro" class="card">
+  <div class="kv">🔹 <b>Çarpan:</b> Bir sayıyı <b>kalansız bölen</b> sayılardır. Örnek: 12’nin çarpanları 1, 2, 3, 4, 6, 12.</div>
+  <div class="kv">🔹 <b>Kat:</b> Bir sayının 1, 2, 3, 4… ile çarpımıdır. Örnek: 5’in katları 5, 10, 15, 20…</div>
+  <div class="kv">🐟 3 balık canın var. 10 soruyu bil, Pati’yi mutlu et!</div>
+  <button class="big" id="start" style="margin-top:12px">Oyuna Başla! 🎮</button>
+</div>
+
+<!-- Oyun -->
+<div id="game" class="card hidden">
+  <div class="q" id="q"></div>
+  <div class="opts" id="opts"></div>
+  <div class="info hidden" id="info"></div>
+  <button class="big hidden" id="next" style="margin-top:12px">Sonraki ➜</button>
+</div>
+
+<!-- Bitiş -->
+<div id="end" class="card end hidden">
+  <div class="stars" id="stars"></div>
+  <h2 id="endtitle"></h2>
+  <div class="info" id="endinfo"></div>
+  <button class="big" id="again" style="margin-top:12px">Tekrar Oyna 🔁</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const divisors=n=>{const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d};
+const TOTAL=10;
+let qi,score,lives,cur,locked;
+
+function say(t,mood){
+  $('say').innerHTML=t;
+  const c=$('cat');c.className='cat '+(mood||'idle');
+  if(mood)setTimeout(()=>{c.className='cat idle'},1400);
+}
+function confetti(){
+  const e=['🎉','⭐','🐟','✨','💖'];
+  for(let i=0;i<8;i++){
+    const s=document.createElement('span');s.className='conf';s.textContent=e[rand(0,4)];
+    s.style.left=rand(10,85)+'vw';s.style.top=rand(40,75)+'vh';document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1300);
+  }
+}
+function genQ(i){
+  const lv=i<3?0:i<7?1:2;
+  const type=rand(0,2);
+  if(type===0){
+    const [lo,hi]=[[6,24],[12,48],[24,100]][lv];
+    let n,ds;do{n=rand(lo,hi);ds=divisors(n).filter(d=>d>1&&d<n)}while(!ds.length);
+    const ans=ds[rand(0,ds.length-1)];
+    const bad=shuffle([...Array(n+3).keys()].filter(x=>x>1&&n%x!==0)).slice(0,3);
+    return{text:`${n} sayısının çarpanı hangisidir?`,ans,opts:shuffle([ans,...bad]),
+      expl:`${n} sayısının çarpanları: ${divisors(n).join(', ')}`};
+  }
+  if(type===1){
+    const n=rand(3,lv?12:9),k=rand(2,lv?12:9),ans=n*k,c=[];
+    for(let r=-n;r<=n;r++)if(r%n!==0&&ans+r>0)c.push(ans+r);
+    const bad=shuffle(c).slice(0,3);
+    const ks=[1,2,3,4,5,6].map(x=>n*x).join(', ');
+    return{text:`${n} sayısının katı hangisidir?`,ans,opts:shuffle([ans,...bad]),
+      expl:`${n} sayısının katları: ${ks}… (${ans} = ${n} × ${k})`};
+  }
+  const [lo,hi]=[[8,24],[12,48],[24,60]][lv];
+  let n,ds;do{n=rand(lo,hi);ds=divisors(n)}while(ds.length<4);
+  const nd=[...Array(n).keys()].filter(x=>x>1&&n%x!==0);
+  const ans=nd[rand(0,nd.length-1)];
+  const good=shuffle(ds).slice(0,3);
+  return{text:`Hangisi ${n} sayısının çarpanı <u>DEĞİLDİR</u>?`,ans,opts:shuffle([ans,...good]),
+    expl:`${n} sayısının çarpanları: ${ds.join(', ')}. ${ans} bunlardan biri değil!`};
+}
+function hearts(){$('lives').textContent='🐟'.repeat(lives)+'🦴'.repeat(3-lives)}
+function show(id){['intro','game','end'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+  ['top','barwrap'].forEach(x=>$(x).classList.toggle('hidden',id!=='game'))}
+function newGame(){qi=0;score=0;lives=3;$('score').textContent=0;hearts();show('game');nextQ()}
+function nextQ(){
+  if(qi>=TOTAL||lives<=0)return finish();
+  cur=genQ(qi);locked=false;
+  $('q').innerHTML=cur.text;
+  $('qn').textContent=`Soru ${qi+1}/${TOTAL}`;
+  $('bar').style.width=(qi/TOTAL*100)+'%';
+  $('info').classList.add('hidden');$('next').classList.add('hidden');
+  const o=$('opts');o.innerHTML='';
+  cur.opts.forEach(v=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=v;
+    b.onclick=()=>answer(b,v);o.appendChild(b);
+  });
+  const hint=['Dikkatli bak, bölmeyi dene! ➗','Çarpım tablosunu hatırla! ✖️','Kalansız bölünüyor mu? 🤔'];
+  say(hint[rand(0,2)]);
+}
+function answer(btn,v){
+  if(locked)return;locked=true;
+  const ok=v===cur.ans;
+  [...document.querySelectorAll('.opt')].forEach(b=>{
+    b.disabled=true;
+    if(+b.textContent===cur.ans)b.classList.add('ok');
+  });
+  if(ok){
+    score++;$('score').textContent=score;confetti();
+    const m=['Miyav! Harikasın! 🎉','Süper! Bir balığı hak ettin! 🐟','Tam isabet! Pati çok mutlu! 😻','Çok zekisin! 🧠'];
+    say(m[rand(0,3)],'happy');
+  }else{
+    btn.classList.add('bad');lives--;hearts();
+    const m=['Olsun, tekrar dene! Bak şuna 👇','Hay aksi! Beraber öğrenelim 🐾','Miyav… Küçük bir hata, sorun yok!'];
+    say(m[rand(0,2)],'sad');
+  }
+  $('info').textContent='💡 '+cur.expl;$('info').classList.remove('hidden');
+  $('next').textContent=(qi+1>=TOTAL||lives<=0)?'Sonucu Gör 🏆':'Sonraki ➜';
+  $('next').classList.remove('hidden');
+}
+function finish(){
+  $('bar').style.width='100%';show('end');
+  const st=score>=9?3:score>=6?2:score>=3?1:0;
+  $('stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+  const t=lives<=0?'Balıkların bitti ama pes yok!':score>=9?'Çarpan ve Kat Ustası!':score>=6?'Çok iyisin!':'İyi başlangıç!';
+  $('endtitle').textContent=t;
+  $('endinfo').textContent=`${TOTAL} sorudan ${score} tanesini bildin.`;
+  say(score>=6?'Harikaydın! Seninle gurur duyuyorum! 😻':'Biraz daha çalışırsak ustası olursun, tekrar deneyelim mi? 🐾',score>=6?'happy':'idle');
+  if(score>=6)confetti();
+}
+$('start').onclick=newGame;$('again').onclick=newGame;
+$('next').onclick=nextQ;
+say('Miyav! Ben <b>Pati</b> 🐱 Bugün çarpanları ve katları birlikte öğreneceğiz. Hazır mısın?');
+</script>
+</body>
+</html>
